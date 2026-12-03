@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tecymisut Lite — Bản Siêu Nhẹ Cho Máy Siêu Yếu</title>
+  <style>
+    :root { --bg:#090b0e; --card:#13171d; --border:#232b36; --accent:#2ee6a6; --text:#f2f5f8; --sub:#8c97a8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px;
+    }
+    .wrap { max-width: 520px; width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px 22px; text-align: center; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); background: rgba(46,230,166,.12); border: 1px solid rgba(46,230,166,.35); padding: 4px 10px; border-radius: 99px; margin-bottom: 14px; }
+    h1 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 8px; }
+    .sub { color: var(--sub); font-size: 14px; line-height: 1.5; margin-bottom: 22px; }
+    .btn {
+      display: inline-block; width: 100%; padding: 14px 20px; border-radius: 14px;
+      background: var(--accent); color: #05080b; font-weight: 800; font-size: 15px;
+      text-decoration: none; margin-bottom: 10px;
+    }
+    .meta { color: var(--sub); font-size: 12px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; margin-bottom: 18px; }
+    .item { background: #0e1217; border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; }
+    .item b { display: block; font-size: 13px; color: var(--text); margin-bottom: 2px; }
+    .item span { font-size: 11px; color: var(--sub); line-height: 1.4; }
+    .foot { font-size: 12px; color: var(--sub); }
+    .foot a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="badge">Ultra-Low-RAM Edition</div>
+    <h1>Tecymisut Lite</h1>
+    <p class="sub">Phiên bản nghe nhạc siêu nhẹ tối ưu riêng cho máy cấu hình thấp (RAM 1GB–2GB, Android 6.0+, chip 32-bit &amp; 64-bit).</p>
+    <a id="dl" class="btn" href="https://github.com/LilCal1609/Tecymisut-Lite/releases/latest/download/Tecymisut-Lite.apk">Tải Tecymisut Lite (.APK)</a>
+    <div id="meta" class="meta">Android 6.0+ · armeabi-v7a &amp; arm64-v8a · Tự cập nhật trong app</div>
+    <div class="grid">
+      <div class="item"><b>0 MB Rhino JS</b><span>Gọi thẳng InnerTube thuần OkHttp, bấm bài phát trong ~0.5s.</span></div>
+      <div class="item"><b>Trần 4 MB đệm nhạc</b><span>Tắt giải mã video, giữ RAM thấp &amp; mát máy liên tục.</span></div>
+      <div class="item"><b>Ảnh RGB_565 siêu nhẹ</b><span>Giảm 50% RAM ảnh bìa, có nút ẩn ảnh cho máy 1GB RAM.</span></div>
+      <div class="item"><b>Đủ tính năng lõi</b><span>Lời đồng bộ, Playlist thêm nhanh, hẹn giờ, mờ dần cuối bài.</span></div>
+    </div>
+    <div class="foot">Mã nguồn &amp; phát hành: <a href="https://github.com/LilCal1609/Tecymisut-Lite">github.com/LilCal1609/Tecymisut-Lite</a></div>
+  </main>
+  <script>
+    fetch('https://api.github.com/repos/LilCal1609/Tecymisut-Lite/releases/latest')
+      .then(r => r.ok ? r.json() : null)
+      .then(rel => {
+        if (!rel) return;
+        const apk = (rel.assets || []).find(a => a.name && a.name.endsWith('.apk'));
+        if (apk) {
+          document.getElementById('dl').href = apk.browser_download_url;
+          const mb = (apk.size / 1048576).toFixed(2);
+          document.getElementById('meta').textContent = `${rel.name || rel.tag_name} · ${mb} MB · Android 6.0+ (32-bit & 64-bit)`;
+        }
+      }).catch(() => {});
+  </script>
+</body>
+</html>

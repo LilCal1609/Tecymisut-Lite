@@ -1,0 +1,67 @@
+name: Build Tecymisut Lite APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - '.github/workflows/build-lite-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+
+      - name: Chạy unit test & build APK Release (R8)
+        run: |
+          set -o pipefail
+          if ! gradle testDebugUnitTest assembleRelease --no-daemon 2>&1 | tee gradle.log; then
+            grep -E "^e:|FAILED|AssertionError|Exception:|Unresolved reference" gradle.log | head -n 25 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          fi
+
+      - name: Đóng gói Tecymisut-Lite.apk
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Tecymisut-Lite.apk
+          ls -lh Tecymisut-Lite.apk
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Tecymisut-Lite-apk
+          path: Tecymisut-Lite.apk
+
+      - name: Phát hành Release mới nhất
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: lite-build-${{ github.run_number }}
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          if [ "$RUN_NUM" -le 35 ]; then
+            VER="1.0.$RUN_NUM"
+          else
+            OFFSET=$((RUN_NUM - 36))
+            VER="1.$((2 + OFFSET / 36)).$((OFFSET % 36))"
+          fi
+          SIZE=$(du -h Tecymisut-Lite.apk | cut -f1)
+          gh release create "$TAG" Tecymisut-Lite.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "⚡ [LITE] Download Tecymisut Lite APK (v$VER · $SIZE)" \
+            --notes "### ⚡ Tecymisut Lite — Bản tối ưu siêu cấp cho máy siêu yếu\n- Hỗ trợ **Android 6.0+ (API 23)**, cả chip **32-bit (armeabi-v7a)** lẫn **64-bit (arm64-v8a)** · **$SIZE**.\n- Bỏ hoàn toàn Rhino JS, Blur GPU, Vinyl 60fps Canvas, giới hạn đệm âm thanh 4MB RAM & ảnh bìa RGB_565.\n- Tự động kiểm tra & cập nhật trực tiếp ngay trong app.\n\n*(Commit \`$GITHUB_SHA\`)*"
